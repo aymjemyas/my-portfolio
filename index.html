@@ -1,0 +1,2591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aymen Jemal | Portfolio</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Roboto+Slab:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        :root {
+            --primary-color: #6a0dad;
+            --secondary-color: #4b0082;
+            --accent-color: #daa520;
+            --dark-color: #0d0221;
+            --light-color: #f5f5f7;
+            --text-color: #fff;
+            --text-light: #aaa;
+            --white: #ffffff;
+            --shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            --transition: all 0.3s ease;
+            --ethiopia-green: #078930;
+            --ethiopia-yellow: #fcdd09;
+            --ethiopia-red: #da121a;
+            --space-blue: #0b0b2d;
+            --neon-purple: #bc13fe;
+            --neon-blue: #4d4dff;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0b0b2d 0%, #1a1a3e 50%, #2d1b69 100%);
+            color: var(--text-color);
+            line-height: 1.6;
+            overflow-x: hidden;
+            background-attachment: fixed;
+            position: relative;
+        }
+
+        /* Galaxy Background */
+        .galaxy-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+            background: url('https://images.unsplash.com/photo-1462331940025-496dfbfc7564?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2020&q=80') no-repeat center center;
+            background-size: cover;
+            opacity: 0.7;
+        }
+
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+
+        .star {
+            position: absolute;
+            background-color: white;
+            border-radius: 50%;
+            animation: twinkle 5s infinite;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.2; }
+            50% { opacity: 1; }
+        }
+
+        /* Enhanced Intro Animation */
+        .intro-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--dark-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 1s ease;
+        }
+
+        .intro-content {
+            text-align: center;
+            color: white;
+            position: relative;
+            z-index: 10000;
+        }
+
+        .intro-title {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            text-shadow: 0 0 10px var(--neon-purple), 0 0 20px var(--neon-purple);
+            animation: nameReveal 2s ease-out forwards;
+            opacity: 0;
+            transform: scale(0.5);
+        }
+
+        @keyframes nameReveal {
+            0% { 
+                opacity: 0;
+                transform: scale(0.5) rotate(-10deg);
+            }
+            70% {
+                opacity: 1;
+                transform: scale(1.1) rotate(5deg);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1) rotate(0deg);
+            }
+        }
+
+        .intro-subtitle {
+            font-size: 1.5rem;
+            margin-bottom: 30px;
+            color: var(--accent-color);
+            animation: subtitleReveal 2s ease-out 1s forwards;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        @keyframes subtitleReveal {
+            0% { 
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .loading-bar {
+            width: 300px;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 2px;
+            margin: 0 auto;
+            overflow: hidden;
+        }
+
+        .loading-progress {
+            height: 100%;
+            width: 0%;
+            background: var(--neon-purple);
+            border-radius: 2px;
+            box-shadow: 0 0 10px var(--neon-purple);
+            transition: width 3s ease;
+        }
+
+        /* Star Animation */
+        .star-explosion {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            z-index: 9998;
+        }
+
+        .explosion-particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: white;
+            border-radius: 50%;
+            opacity: 0;
+        }
+
+        /* Delete Button */
+        .delete-btn {
+            background: rgba(220, 53, 69, 0.8);
+            color: white;
+            border: 1px solid #dc3545;
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 0.9rem;
+            box-shadow: 0 0 10px rgba(220, 53, 69, 0.3);
+            margin-top: 20px;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .delete-btn:hover {
+            background: #dc3545;
+            box-shadow: 0 0 15px rgba(220, 53, 69, 0.5);
+            transform: translateY(-2px);
+        }
+
+        .message-delete-btn {
+            background: rgba(220, 53, 69, 0.7);
+            color: white;
+            border: 1px solid #dc3545;
+            padding: 5px 10px;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 0.8rem;
+            margin-left: 10px;
+        }
+
+        .message-delete-btn:hover {
+            background: #dc3545;
+            box-shadow: 0 0 8px rgba(220, 53, 69, 0.5);
+        }
+
+        /* Expandable Message Details */
+        .message-item {
+            padding: 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .message-item:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .message-item:last-child {
+            border-bottom: none;
+        }
+
+        .message-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .message-name {
+            font-weight: 600;
+            color: var(--neon-purple);
+            text-shadow: 0 0 10px var(--neon-purple);
+        }
+
+        .message-date {
+            color: var(--text-light);
+            font-size: 0.9rem;
+        }
+
+        .message-preview {
+            color: var(--text-light);
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+            display: -webkit-box;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .message-details {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 5px;
+            padding: 0 10px;
+        }
+
+        .message-details.expanded {
+            max-height: 200px;
+            padding: 10px;
+        }
+
+        .message-detail-item {
+            margin-bottom: 5px;
+            font-size: 0.9rem;
+        }
+
+        .message-detail-item strong {
+            color: var(--accent-color);
+        }
+
+        .delete-all-container {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+                a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        ul {
+            list-style: none;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .section {
+            padding: 100px 0;
+        }
+
+        .section-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 50px;
+            text-align: center;
+            position: relative;
+            font-family: 'Roboto Slab', serif;
+            text-shadow: 0 0 10px var(--neon-purple);
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 4px;
+            background: var(--neon-purple);
+            border-radius: 2px;
+            box-shadow: 0 0 10px var(--neon-purple);
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 12px 30px;
+            background: var(--primary-color);
+            color: var(--white);
+            border-radius: 30px;
+            font-weight: 500;
+            transition: var(--transition);
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 0 15px rgba(106, 13, 173, 0.5);
+        }
+
+        .btn:hover {
+            background: var(--secondary-color);
+            transform: translateY(-3px);
+            box-shadow: 0 0 20px var(--neon-purple);
+        }
+
+        /* Language Selector */
+        .language-selector {
+            position: fixed;
+            bottom: 80px;
+            right: 20px;
+            z-index: 1001;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .language-btn {
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            border: 1px solid var(--neon-purple);
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 0.9rem;
+            box-shadow: 0 0 10px rgba(188, 19, 254, 0.3);
+        }
+
+        .language-btn:hover {
+            background: var(--neon-purple);
+            box-shadow: 0 0 15px var(--neon-purple);
+        }
+
+        .language-dropdown {
+            position: absolute;
+            bottom: 100%;
+            right: 0;
+            background: rgba(0, 0, 0, 0.9);
+            border-radius: 10px;
+            padding: 10px;
+            display: none;
+            flex-direction: column;
+            min-width: 150px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+            border: 1px solid var(--neon-purple);
+        }
+
+        .language-dropdown.show {
+            display: flex;
+        }
+
+        .language-option {
+            padding: 8px 15px;
+            cursor: pointer;
+            transition: var(--transition);
+            border-radius: 5px;
+        }
+
+        .language-option:hover {
+            background: rgba(188, 19, 254, 0.2);
+        }
+
+        /* Reset Button */
+        .reset-btn {
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            border: 1px solid var(--neon-purple);
+            padding: 10px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: 0 0 10px rgba(188, 19, 254, 0.3);
+            margin-left: 10px;
+        }
+
+        .reset-btn:hover {
+            background: var(--neon-purple);
+            box-shadow: 0 0 15px var(--neon-purple);
+        }
+
+        .form-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-start;
+        }
+
+        /* Header & Navigation */
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 1000;
+            background: rgba(13, 2, 33, 0.9);
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            backdrop-filter: blur(10px);
+        }
+
+        .header-scrolled {
+            padding: 10px 0;
+            background: rgba(13, 2, 33, 0.95);
+        }
+
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--white);
+            display: flex;
+            align-items: center;
+            text-shadow: 0 0 10px var(--neon-purple);
+        }
+
+        .logo i {
+            margin-right: 10px;
+            color: var(--accent-color);
+        }
+
+        .nav-links {
+            display: flex;
+        }
+
+        .nav-links li {
+            margin-left: 30px;
+        }
+
+        .nav-links a {
+            font-weight: 500;
+            position: relative;
+            transition: var(--transition);
+        }
+
+        .nav-links a:hover {
+            color: var(--neon-purple);
+            text-shadow: 0 0 10px var(--neon-purple);
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--neon-purple);
+            transition: var(--transition);
+            box-shadow: 0 0 5px var(--neon-purple);
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        .menu-toggle {
+            display: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        /* Hero Section */
+        .hero {
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.5);
+            color: var(--white);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-content {
+            max-width: 700px;
+            z-index: 1;
+        }
+
+        .hero h1 {
+            font-size: 3.5rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            line-height: 1.2;
+            text-shadow: 0 0 10px var(--neon-purple);
+        }
+
+        .hero h1 span {
+            color: var(--accent-color);
+            text-shadow: 0 0 10px var(--accent-color);
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            margin-bottom: 30px;
+            color: #ddd;
+        }
+
+        .hero-btns {
+            display: flex;
+            gap: 15px;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--accent-color);
+            color: var(--accent-color);
+        }
+
+        .btn-outline:hover {
+            background: var(--accent-color);
+            color: var(--dark-color);
+        }
+
+        .hero-image {
+            position: absolute;
+            right: 5%;
+            bottom: 0;
+            width: 40%;
+            max-width: 500px;
+            z-index: 0;
+        }
+
+        /* Black Hole SVG */
+        .black-hole {
+            position: absolute;
+            right: 10%;
+            bottom: 10%;
+            width: 300px;
+            height: 300px;
+            z-index: 0;
+            filter: drop-shadow(0 0 20px rgba(188, 19, 254, 0.7));
+            animation: rotate 20s linear infinite;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* Audio Player */
+        .audio-player {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(13, 2, 33, 0.9);
+            border-radius: 50px;
+            padding: 10px 15px;
+            box-shadow: var(--shadow);
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--neon-purple);
+        }
+
+        .audio-player button {
+            background: none;
+            border: none;
+            font-size: 1.2rem;
+            color: var(--neon-purple);
+            cursor: pointer;
+            transition: var(--transition);
+            text-shadow: 0 0 5px var(--neon-purple);
+        }
+
+        .audio-player button:hover {
+            color: var(--accent-color);
+            text-shadow: 0 0 10px var(--accent-color);
+        }
+
+        /* About Section */
+        .about-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 50px;
+            align-items: center;
+        }
+
+        .about-image {
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            position: relative;
+            border: 1px solid var(--neon-purple);
+        }
+
+        .about-image img {
+            width: 100%;
+            height: auto;
+            display: block;
+            transition: var(--transition);
+        }
+
+        .about-image:hover img {
+            transform: scale(1.05);
+        }
+
+        .about-text h3 {
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            color: var(--neon-purple);
+            text-shadow: 0 0 10px var(--neon-purple);
+        }
+
+        .about-text p {
+            margin-bottom: 20px;
+            color: var(--text-light);
+        }
+
+        .skills {
+            margin-top: 30px;
+        }
+
+        .skill-item {
+            margin-bottom: 20px;
+        }
+
+        .skill-name {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+        }
+
+        .skill-bar {
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .skill-progress {
+            height: 100%;
+            background: var(--neon-purple);
+            border-radius: 4px;
+            width: 0;
+            transition: width 1.5s ease;
+            box-shadow: 0 0 10px var(--neon-purple);
+        }
+
+        /* Services Section */
+        .services {
+            background: rgba(13, 2, 33, 0.7);
+        }
+
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+        }
+
+        .service-card {
+            background: rgba(13, 2, 33, 0.8);
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+            text-align: center;
+            transition: var(--transition);
+            border-top: 4px solid var(--neon-purple);
+            border: 1px solid rgba(188, 19, 254, 0.3);
+        }
+
+        .service-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 10px 30px rgba(188, 19, 254, 0.3);
+            border-color: var(--neon-purple);
+        }
+
+        .service-icon {
+            font-size: 2.5rem;
+            color: var(--neon-purple);
+            margin-bottom: 20px;
+            text-shadow: 0 0 10px var(--neon-purple);
+        }
+
+        .service-card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+        }
+
+        /* Portfolio Section */
+        .portfolio-filter {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 40px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 8px 20px;
+            margin: 5px;
+            background: transparent;
+            border: 1px solid var(--neon-purple);
+            color: var(--text-color);
+            font-weight: 500;
+            cursor: pointer;
+            border-radius: 30px;
+            transition: var(--transition);
+        }
+
+        .filter-btn.active, .filter-btn:hover {
+            background: var(--neon-purple);
+            color: var(--white);
+            box-shadow: 0 0 15px var(--neon-purple);
+        }
+
+        .portfolio-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 30px;
+        }
+
+        .portfolio-item {
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            position: relative;
+            cursor: pointer;
+            border: 1px solid rgba(188, 19, 254, 0.3);
+        }
+
+        .portfolio-img {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+            transition: var(--transition);
+        }
+
+        .portfolio-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(106, 13, 173, 0.9);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            transition: var(--transition);
+            padding: 20px;
+            text-align: center;
+            color: var(--white);
+        }
+
+        .portfolio-item:hover .portfolio-overlay {
+            opacity: 1;
+        }
+
+        .portfolio-item:hover .portfolio-img {
+            transform: scale(1.1);
+        }
+
+        .portfolio-overlay h3 {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+        }
+
+        /* Video Section */
+        .video-section {
+            background: rgba(0, 0, 0, 0.7);
+            color: var(--white);
+            text-align: center;
+            padding: 150px 0;
+            position: relative;
+        }
+
+        .video-container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .video-wrapper {
+            position: relative;
+            width: 100%;
+            height: 0;
+            padding-bottom: 56.25%; /* 16:9 aspect ratio */
+            margin-top: 30px;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            border: 1px solid var(--neon-purple);
+        }
+
+        .video-wrapper video {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        .video-controls {
+            position: absolute;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 10px;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 10px;
+            border-radius: 30px;
+            z-index: 10;
+        }
+
+        .video-controls button {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .video-controls button:hover {
+            color: var(--neon-purple);
+        }
+
+        /* Video Modal */
+        .video-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .video-modal-content {
+            position: relative;
+            width: 80%;
+            max-width: 900px;
+        }
+
+        .video-modal video {
+            width: 100%;
+            height: 500px;
+            border: none;
+            border-radius: 10px;
+        }
+
+        .close-modal {
+            position: absolute;
+            top: -40px;
+            right: 0;
+            color: white;
+            font-size: 2rem;
+            cursor: pointer;
+            background: none;
+            border: none;
+        }
+
+        /* Contact Section */
+        .contact {
+            background: rgba(13, 2, 33, 0.7);
+        }
+
+        .contact-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 50px;
+        }
+
+        .contact-info {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .contact-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+        }
+
+        .contact-icon {
+            font-size: 1.5rem;
+            color: var(--neon-purple);
+            margin-top: 5px;
+            text-shadow: 0 0 10px var(--neon-purple);
+        }
+
+        .contact-form {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .form-group label {
+            font-weight: 500;
+        }
+
+        .form-control {
+            padding: 12px 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(188, 19, 254, 0.3);
+            border-radius: 5px;
+            font-size: 1rem;
+            transition: var(--transition);
+            color: white;
+        }
+
+        .form-control:focus {
+            border-color: var(--neon-purple);
+            outline: none;
+            box-shadow: 0 0 10px var(--neon-purple);
+        }
+
+        textarea.form-control {
+            min-height: 150px;
+            resize: vertical;
+        }
+
+        /* Map Section */
+        .map-section {
+            padding: 0;
+            height: 500px;
+        }
+
+        #map {
+            height: 100%;
+            width: 100%;
+        }
+
+        /* Footer */
+        footer {
+            background: var(--dark-color);
+            color: var(--white);
+            padding: 50px 0 20px;
+        }
+
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+
+        .footer-logo {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+            color: var(--white);
+            display: flex;
+            align-items: center;
+            text-shadow: 0 0 10px var(--neon-purple);
+        }
+
+        .footer-logo i {
+            margin-right: 10px;
+            color: var(--accent-color);
+        }
+
+        .footer-about p {
+            margin-bottom: 20px;
+            color: #aaa;
+        }
+
+        .social-links {
+            display: flex;
+            gap: 15px;
+        }
+
+        .social-link {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            transition: var(--transition);
+            border: 1px solid rgba(188, 19, 254, 0.3);
+        }
+
+        .social-link:hover {
+            background: var(--neon-purple);
+            transform: translateY(-3px);
+            box-shadow: 0 0 15px var(--neon-purple);
+        }
+
+        .footer-links h3 {
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .footer-links h3::after {
+            content: '';
+            position: absolute;
+            bottom: -8px;
+            left: 0;
+            width: 40px;
+            height: 2px;
+            background: var(--neon-purple);
+            box-shadow: 0 0 10px var(--neon-purple);
+        }
+
+        .footer-links ul li {
+            margin-bottom: 10px;
+        }
+
+        .footer-links ul li a {
+            color: #aaa;
+            transition: var(--transition);
+        }
+
+        .footer-links ul li a:hover {
+            color: var(--neon-purple);
+            padding-left: 5px;
+            text-shadow: 0 0 10px var(--neon-purple);
+        }
+
+        .copyright {
+            text-align: center;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: #aaa;
+            font-size: 0.9rem;
+        }
+
+        /* Message Storage Display */
+        .messages-section {
+            background: rgba(13, 2, 33, 0.7);
+            padding: 80px 0;
+        }
+
+        .messages-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: rgba(13, 2, 33, 0.8);
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: var(--shadow);
+            border: 1px solid rgba(188, 19, 254, 0.3);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 992px) {
+            .hero h1 {
+                font-size: 2.8rem;
+            }
+            
+            .about-content,
+            .contact-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .hero-image {
+                width: 50%;
+            }
+            
+            .video-modal video {
+                height: 400px;
+            }
+            
+            .black-hole {
+                width: 200px;
+                height: 200px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .navbar {
+                padding: 15px 0;
+            }
+            
+            .nav-links {
+                position: fixed;
+                top: 70px;
+                left: -100%;
+                width: 100%;
+                height: calc(100vh - 70px);
+                background: rgba(13, 2, 33, 0.95);
+                flex-direction: column;
+                align-items: center;
+                justify-content: flex-start;
+                padding-top: 50px;
+                transition: var(--transition);
+                box-shadow: var(--shadow);
+                backdrop-filter: blur(10px);
+            }
+            
+            .nav-links.active {
+                left: 0;
+            }
+            
+            .nav-links li {
+                margin: 15px 0;
+            }
+            
+            .menu-toggle {
+                display: block;
+            }
+            
+            .hero {
+                text-align: center;
+            }
+            
+            .hero-content {
+                margin: 0 auto;
+            }
+            
+            .hero-btns {
+                justify-content: center;
+            }
+            
+            .hero-image {
+                display: none;
+            }
+            
+            .section-title {
+                font-size: 2rem;
+            }
+            
+            .video-modal video {
+                height: 300px;
+            }
+            
+            .video-modal-content {
+                width: 95%;
+            }
+            
+            .black-hole {
+                display: none;
+            }
+            
+            .language-selector {
+                bottom: 70px;
+                right: 20px;
+            }
+            
+            .form-buttons {
+                flex-direction: column;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .hero h1 {
+                font-size: 2.2rem;
+            }
+            
+            .portfolio-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .footer-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .audio-player {
+                bottom: 10px;
+                right: 10px;
+                padding: 8px 12px;
+            }
+            
+            .video-modal video {
+                height: 250px;
+            }
+            
+            .language-selector {
+                bottom: 60px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="intro-overlay" id="introOverlay">
+        <div class="star-explosion" id="starExplosion"></div>
+        <div class="intro-content">
+            <h1 class="intro-title">Aymen Jemal</h1>
+            <p class="intro-subtitle">Web Developer & Designer</p>
+            <div class="loading-bar">
+                <div class="loading-progress" id="loadingProgress"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="galaxy-bg"></div>
+    <div class="stars" id="stars"></div>
+
+    <div class="language-selector">
+        <button class="language-btn" id="languageBtn">
+            <i class="fas fa-globe"></i> English
+        </button>
+        <div class="language-dropdown" id="languageDropdown">
+            <div class="language-option" data-lang="en">English</div>
+            <div class="language-option" data-lang="ar">Arabic (العربية)</div>
+            <div class="language-option" data-lang="zh">Chinese (中文)</div>
+            <div class="language-option" data-lang="ja">Japanese (日本語)</div>
+            <div class="language-option" data-lang="es">Spanish (Español)</div>
+            <div class="language-option" data-lang="fr">French (Français)</div>
+            <div class="language-option" data-lang="it">Italian (Italiano)</div>
+            <div class="language-option" data-lang="de">German (Deutsch)</div>
+        </div>
+    </div>
+
+    
+    <div class="audio-player">
+        <button id="playBtn"><i class="fas fa-play"></i></button>
+        <span>Space Music</span>
+        <audio id="bgMusic" loop>
+            <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mpeg">
+        </audio>
+    </div>
+
+    
+    <div class="video-modal" id="videoModal">
+        <div class="video-modal-content">
+            <button class="close-modal" id="closeModal">&times;</button>
+            <video id="modalVideo" controls>
+                <source src="" type="video/mp4">
+                Your browser does not support the video tag.
+            </video>
+        </div>
+    </div>
+
+    
+    <header id="header">
+        <div class="container">
+            <nav class="navbar">
+                <a href="#" class="logo"><i class="fas fa-rocket"></i>Aymen Jemal</a>
+                <ul class="nav-links">
+                    <li><a href="#home" data-translate="nav_home">Home</a></li>
+                    <li><a href="#about" data-translate="nav_about">About</a></li>
+                    <li><a href="#services" data-translate="nav_services">Services</a></li>
+                    <li><a href="#portfolio" data-translate="nav_portfolio">Portfolio</a></li>
+                    <li><a href="#contact" data-translate="nav_contact">Contact</a></li>
+                </ul>
+                <div class="menu-toggle">
+                    <i class="fas fa-bars"></i>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+        <section class="hero" id="home">
+        <div class="container">
+            <div class="hero-content">
+                <h1 data-translate="hero_greeting">Hello, I'm <span>Aymen Jemal</span></h1>
+                <h1 data-translate="hero_title">Web Developer & Designer</h1>
+                <p data-translate="hero_desc">I create beautiful, responsive websites with modern technologies and best practices. Based in Addis Ababa, Ethiopia.</p>
+                <div class="hero-btns">
+                    <a href="#portfolio" class="btn" data-translate="hero_work">View Work</a>
+                    <a href="#contact" class="btn btn-outline" data-translate="hero_contact">Contact Me</a>
+                </div>
+            </div>
+        </div>
+        <div class="hero-image">
+            <svg class="black-hole" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <radialGradient id="blackHoleGradient" cx="0.5" cy="0.5" r="0.5">
+                        <stop offset="0%" stop-color="#000000" />
+                        <stop offset="70%" stop-color="#2d1b69" />
+                        <stop offset="90%" stop-color="#6a0dad" />
+                        <stop offset="100%" stop-color="#bc13fe" />
+                    </radialGradient>
+                </defs>
+                <circle cx="100" cy="100" r="80" fill="url(#blackHoleGradient)" />
+                <ellipse cx="100" cy="100" rx="90" ry="40" fill="none" stroke="#bc13fe" stroke-width="2" opacity="0.7" transform="rotate(30 100 100)" />
+                <ellipse cx="100" cy="100" rx="90" ry="40" fill="none" stroke="#bc13fe" stroke-width="2" opacity="0.7" transform="rotate(60 100 100)" />
+                <ellipse cx="100" cy="100" rx="90" ry="40" fill="none" stroke="#bc13fe" stroke-width="2" opacity="0.7" transform="rotate(90 100 100)" />
+                <circle cx="100" cy="100" r="30" fill="#000000" />
+            </svg>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section class="section" id="about">
+        <div class="container">
+            <h2 class="section-title" data-translate="about_title">About Me</h2>
+            <div class="about-content">
+                <div class="about-image">
+                    <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=774&q=80" alt="Aymen Jemal">
+                </div>
+                <div class="about-text">
+                    <h3 data-translate="about_hello">Hello! I'm Aymen Jemal</h3>
+                    <p data-translate="about_desc1">I'm a passionate web developer based in Addis Ababa, Ethiopia with over 5 years of experience creating modern, responsive websites and web applications. I specialize in HTML, CSS, JavaScript, and React.</p>
+                    <p data-translate="about_desc2">My approach combines technical expertise with a keen eye for design, ensuring that every project I work on is both functional and visually appealing. I draw inspiration from Ethiopia's rich cultural heritage in my designs.</p>
+                    
+                    <div class="skills">
+                        <div class="skill-item">
+                            <div class="skill-name">
+                                <span data-translate="skill_html">HTML/CSS</span>
+                                <span>95%</span>
+                            </div>
+                            <div class="skill-bar">
+                                <div class="skill-progress" data-width="95"></div>
+                            </div>
+                        </div>
+                        <div class="skill-item">
+                            <div class="skill-name">
+                                <span data-translate="skill_js">JavaScript</span>
+                                <span>90%</span>
+                            </div>
+                            <div class="skill-bar">
+                                <div class="skill-progress" data-width="90"></div>
+                            </div>
+                        </div>
+                        <div class="skill-item">
+                            <div class="skill-name">
+                                <span data-translate="skill_react">React</span>
+                                <span>85%</span>
+                            </div>
+                            <div class="skill-bar">
+                                <div class="skill-progress" data-width="85"></div>
+                            </div>
+                        </div>
+                        <div class="skill-item">
+                            <div class="skill-name">
+                                <span data-translate="skill_ui">UI/UX Design</span>
+                                <span>80%</span>
+                            </div>
+                            <div class="skill-bar">
+                                <div class="skill-progress" data-width="80"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Services Section -->
+    <section class="section services" id="services">
+        <div class="container">
+            <h2 class="section-title" data-translate="services_title">My Services</h2>
+            <div class="services-grid">
+                <div class="service-card">
+                    <div class="service-icon">
+                        <i class="fas fa-code"></i>
+                    </div>
+                    <h3 data-translate="service_web">Web Development</h3>
+                    <p data-translate="service_web_desc">Custom website development using modern technologies and best practices for optimal performance.</p>
+                </div>
+                <div class="service-card">
+                    <div class="service-icon">
+                        <i class="fas fa-paint-brush"></i>
+                    </div>
+                    <h3 data-translate="service_ui">UI/UX Design</h3>
+                    <p data-translate="service_ui_desc">Creating intuitive and visually appealing user interfaces that enhance user experience.</p>
+                </div>
+                <div class="service-card">
+                    <div class="service-icon">
+                        <i class="fas fa-mobile-alt"></i>
+                    </div>
+                    <h3 data-translate="service_responsive">Responsive Design</h3>
+                    <p data-translate="service_responsive_desc">Building websites that look great and function perfectly on all devices and screen sizes.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Portfolio Section -->
+    <section class="section" id="portfolio">
+        <div class="container">
+            <h2 class="section-title" data-translate="portfolio_title">My Portfolio</h2>
+            <div class="portfolio-filter">
+                <button class="filter-btn active" data-filter="all" data-translate="filter_all">All</button>
+                <button class="filter-btn" data-filter="web" data-translate="filter_web">Web Design</button>
+                <button class="filter-btn" data-filter="app" data-translate="filter_app">App Development</button>
+                <button class="filter-btn" data-filter="branding" data-translate="filter_branding">Branding</button>
+            </div>
+            <div class="portfolio-grid">
+                <div class="portfolio-item" data-category="web">
+                    <img src="https://images.unsplash.com/photo-1551650975-87deedd944c3?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1674&q=80" alt="Project 1" class="portfolio-img">
+                    <div class="portfolio-overlay">
+                        <h3 data-translate="project1_title">E-commerce Website</h3>
+                        <p data-translate="project1_category">Web Design</p>
+                    </div>
+                </div>
+                <div class="portfolio-item" data-category="app">
+                    <img src="https://images.unsplash.com/photo-1551650992-7a5f773c69c4?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1674&q=80" alt="Project 2" class="portfolio-img">
+                    <div class="portfolio-overlay">
+                        <h3 data-translate="project2_title">Fitness App</h3>
+                        <p data-translate="project2_category">App Development</p>
+                    </div>
+                </div>
+                <div class="portfolio-item" data-category="branding">
+                    <img src="https://images.unsplash.com/photo-1467232004584-a241de8bcf5d?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1760&q=80" alt="Project 3" class="portfolio-img">
+                    <div class="portfolio-overlay">
+                        <h3 data-translate="project3_title">Brand Identity</h3>
+                        <p data-translate="project3_category">Branding</p>
+                    </div>
+                </div>
+                <div class="portfolio-item" data-category="web">
+                    <img src="https://images.unsplash.com/photo-1551434678-e076c223a692?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1770&q=80" alt="Project 4" class="portfolio-img">
+                    <div class="portfolio-overlay">
+                        <h3 data-translate="project4_title">Travel Blog</h3>
+                        <p data-translate="project4_category">Web Design</p>
+                    </div>
+                </div>
+                <div class="portfolio-item" data-category="app">
+                    <img src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1770&q=80" alt="Project 5" class="portfolio-img">
+                    <div class="portfolio-overlay">
+                        <h3 data-translate="project5_title">Finance Dashboard</h3>
+                        <p data-translate="project5_category">App Development</p>
+                    </div>
+                </div>
+                <div class="portfolio-item" data-category="branding">
+                    <img src="https://images.unsplash.com/photo-1561070791-2526d30994b5?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1760&q=80" alt="Project 6" class="portfolio-img">
+                    <div class="portfolio-overlay">
+                        <h3 data-translate="project6_title">Restaurant Branding</h3>
+                        <p data-translate="project6_category">Branding</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Video Section -->
+    <section class="video-section">
+        <div class="container">
+            <div class="video-container">
+                <h2 class="section-title" data-translate="video_title">My Work Process</h2>
+                <p data-translate="video_desc">Watch this video to learn about my approach to web development and design</p>
+                
+                <!-- Video Player -->
+                <div class="video-wrapper">
+                    <video id="mainVideo" poster="https://images.unsplash.com/photo-1516026672322-bc52d61a55d5?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1772&q=80">
+                        <source src="https://test-videos.co.uk/vids/bigbuckbunny/mp4/h264/1080/Big_Buck_Bunny_1080_10s_1MB.mp4" type="video/mp4">
+                    </video>
+                    <div class="video-controls">
+                        <button id="playPauseBtn"><i class="fas fa-play"></i></button>
+                        <button id="muteBtn"><i class="fas fa-volume-up"></i></button>
+                        <button id="fullscreenBtn"><i class="fas fa-expand"></i></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section class="section contact" id="contact">
+        <div class="container">
+            <h2 class="section-title" data-translate="contact_title">Get In Touch</h2>
+            <div class="contact-content">
+                <div class="contact-info">
+                    <div class="contact-item">
+                        <div class="contact-icon">
+                            <i class="fas fa-map-marker-alt"></i>
+                        </div>
+                        <div>
+                            <h3 data-translate="contact_location">Location</h3>
+                            <p>Gelan, Addis Ababa, Ethiopia</p>
+                        </div>
+                    </div>
+                    <div class="contact-item">
+                        <div class="contact-icon">
+                            <i class="fas fa-phone"></i>
+                        </div>
+                        <div>
+                            <h3 data-translate="contact_phone">Phone</h3>
+                            <p>+251 91 234 5678</p>
+                        </div>
+                    </div>
+                    <div class="contact-item">
+                        <div class="contact-icon">
+                            <i class="fas fa-envelope"></i>
+                        </div>
+                        <div>
+                            <h3 data-translate="contact_email">Email</h3>
+                            <p>aymenjemal@gmail.com</p>
+                        </div>
+                    </div>
+                </div>
+                <form class="contact-form" id="contactForm">
+                    <div class="form-group">
+                        <label for="name" data-translate="form_name">Your Name</label>
+                        <input type="text" id="name" class="form-control" placeholder="Enter your name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="email" data-translate="form_email">Your Email</label>
+                        <input type="email" id="email" class="form-control" placeholder="Enter your email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="subject" data-translate="form_subject">Subject</label>
+                        <input type="text" id="subject" class="form-control" placeholder="Enter subject" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="message" data-translate="form_message">Your Message</label>
+                        <textarea id="message" class="form-control" placeholder="Enter your message" required></textarea>
+                    </div>
+                    <div class="form-buttons">
+                        <button type="submit" class="btn" data-translate="form_submit">Send Message</button>
+                        <button type="button" class="reset-btn" id="resetBtn">
+                            <i class="fas fa-redo"></i> Reset Form
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Map Section -->
+    <section class="section map-section">
+        <div id="map"></div>
+    </section>
+
+    <!-- Messages Section -->
+    <section class="messages-section" id="messages">
+        <div class="container">
+            <h2 class="section-title" data-translate="messages_title">Recent Messages</h2>
+            <div class="messages-container" id="messagesContainer">
+                <!-- Messages will be displayed here -->
+            </div>
+            <div class="delete-all-container">
+                <button class="delete-btn" id="deleteAllBtn">
+                    <i class="fas fa-trash"></i> Delete All Messages
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-about">
+                    <a href="#" class="footer-logo"><i class="fas fa-rocket"></i>Aymen Jemal</a>
+                    <p data-translate="footer_desc">I'm a passionate web developer based in Ethiopia creating beautiful and functional websites with modern technologies.</p>
+                    <div class="social-links">
+                        <a href="#" class="social-link"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#" class="social-link"><i class="fab fa-twitter"></i></a>
+                        <a href="#" class="social-link"><i class="fab fa-instagram"></i></a>
+                        <a href="#" class="social-link"><i class="fab fa-linkedin-in"></i></a>
+                    </div>
+                </div>
+                <div class="footer-links">
+                    <h3 data-translate="footer_links">Quick Links</h3>
+                    <ul>
+                        <li><a href="#home" data-translate="nav_home">Home</a></li>
+                        <li><a href="#about" data-translate="nav_about">About</a></li>
+                        <li><a href="#services" data-translate="nav_services">Services</a></li>
+                        <li><a href="#portfolio" data-translate="nav_portfolio">Portfolio</a></li>
+                        <li><a href="#contact" data-translate="nav_contact">Contact</a></li>
+                    </ul>
+                </div>
+                <div class="footer-links">
+                    <h3 data-translate="footer_services">Services</h3>
+                    <ul>
+                        <li><a href="#" data-translate="service_web">Web Development</a></li>
+                        <li><a href="#" data-translate="service_ui">UI/UX Design</a></li>
+                        <li><a href="#" data-translate="service_responsive">Responsive Design</a></li>
+                        <li><a href="#" data-translate="service_branding">Branding</a></li>
+                        <li><a href="#" data-translate="service_marketing">Digital Marketing</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="copyright">
+                <p>&copy; 2025 Aymen Jemal. All Rights Reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        // Language Translation System
+        const translations = {
+            en: {
+                nav_home: "Home",
+                nav_about: "About",
+                nav_services: "Services",
+                nav_portfolio: "Portfolio",
+                nav_contact: "Contact",
+                hero_greeting: "Hello, I'm <span>Aymen Jemal</span>",
+                hero_title: "Web Developer & Designer",
+                hero_desc: "I create beautiful, responsive websites with modern technologies and best practices. Based in Addis Ababa, Ethiopia.",
+                hero_work: "View Work",
+                hero_contact: "Contact Me",
+                about_title: "About Me",
+                about_hello: "Hello! I'm Aymen Jemal",
+                about_desc1: "I'm a passionate web developer based in Addis Ababa, Ethiopia with over 5 years of experience creating modern, responsive websites and web applications. I specialize in HTML, CSS, JavaScript, and React.",
+                about_desc2: "My approach combines technical expertise with a keen eye for design, ensuring that every project I work on is both functional and visually appealing. I draw inspiration from Ethiopia's rich cultural heritage in my designs.",
+                skill_html: "HTML/CSS",
+                skill_js: "JavaScript",
+                skill_react: "React",
+                skill_ui: "UI/UX Design",
+                services_title: "My Services",
+                service_web: "Web Development",
+                service_web_desc: "Custom website development using modern technologies and best practices for optimal performance.",
+                service_ui: "UI/UX Design",
+                service_ui_desc: "Creating intuitive and visually appealing user interfaces that enhance user experience.",
+                service_responsive: "Responsive Design",
+                service_responsive_desc: "Building websites that look great and function perfectly on all devices and screen sizes.",
+                service_branding: "Branding",
+                service_marketing: "Digital Marketing",
+                portfolio_title: "My Portfolio",
+                filter_all: "All",
+                filter_web: "Web Design",
+                filter_app: "App Development",
+                filter_branding: "Branding",
+                project1_title: "E-commerce Website",
+                project1_category: "Web Design",
+                project2_title: "Fitness App",
+                project2_category: "App Development",
+                project3_title: "Brand Identity",
+                project3_category: "Branding",
+                project4_title: "Travel Blog",
+                project4_category: "Web Design",
+                project5_title: "Finance Dashboard",
+                project5_category: "App Development",
+                project6_title: "Restaurant Branding",
+                project6_category: "Branding",
+                video_title: "My Work Process",
+                video_desc: "Watch this video to learn about my approach to web development and design",
+                contact_title: "Get In Touch",
+                contact_location: "Location",
+                contact_phone: "Phone",
+                contact_email: "Email",
+                form_name: "Your Name",
+                form_email: "Your Email",
+                form_subject: "Subject",
+                form_message: "Your Message",
+                form_submit: "Send Message",
+                messages_title: "Recent Messages",
+                footer_desc: "I'm a passionate web developer based in Ethiopia creating beautiful and functional websites with modern technologies.",
+                footer_links: "Quick Links",
+                footer_services: "Services"
+            },
+            ar: {
+                nav_home: "الرئيسية",
+                nav_about: "عني",
+                nav_services: "الخدمات",
+                nav_portfolio: "الأعمال",
+                nav_contact: "اتصل بي",
+                hero_greeting: "مرحباً، أنا <span>أيمن جمال</span>",
+                hero_title: "مطور ويب ومصمم",
+                hero_desc: "أقوم بإنشاء مواقع ويب جميلة وسريعة الاستجابة باستخدام التقنيات الحديثة وأفضل الممارسات. مقيم في أديس أبابا، إثيوبيا.",
+                hero_work: "عرض الأعمال",
+                hero_contact: "اتصل بي",
+                about_title: "عني",
+                about_hello: "مرحباً! أنا أيمن جمال",
+                about_desc1: "أنا مطور ويب شغوف مقيم في أديس أبابا، إثيوبيا، مع أكثر من 5 سنوات من الخبرة في إنشاء مواقع ويب وتطبيقات ويب حديثة وسريعة الاستجابة. أتخصص في HTML و CSS و JavaScript و React.",
+                about_desc2: "يجمع نهجي بين الخبرة التقنية والعين المدربة على التصميم، مما يضمن أن كل مشروع أعمل عليه يكون وظيفياً وجذاباً بصرياً. أستلهم الإبداع من التراث الثقافي الغني لإثيوبيا في تصاميمي.",
+                skill_html: "HTML/CSS",
+                skill_js: "جافا سكريبت",
+                skill_react: "رياكت",
+                skill_ui: "تصميم واجهة المستخدم",
+                services_title: "خدماتي",
+                service_web: "تطوير الويب",
+                service_web_desc: "تطوير مواقع ويب مخصصة باستخدام التقنيات الحديثة وأفضل الممارسات لأداء مثالي.",
+                service_ui: "تصميم واجهة المستخدم",
+                service_ui_desc: "إنشاء واجهات مستخدم بديهية وجذابة بصرياً تعزز تجربة المستخدم.",
+                service_responsive: "التصميم المتجاوب",
+                service_responsive_desc: "بناء مواقع ويب تبدو رائعة وتعمل بشكل مثالي على جميع الأجهزة وأحجام الشاشات.",
+                service_branding: "الهوية البصرية",
+                service_marketing: "التسويق الرقمي",
+                portfolio_title: "أعمالي",
+                filter_all: "الكل",
+                filter_web: "تصميم الويب",
+                filter_app: "تطوير التطبيقات",
+                filter_branding: "الهوية البصرية",
+                project1_title: "موقع تجارة إلكترونية",
+                project1_category: "تصميم الويب",
+                project2_title: "تطبيق اللياقة البدنية",
+                project2_category: "تطوير التطبيقات",
+                project3_title: "هوية العلامة التجارية",
+                project3_category: "الهوية البصرية",
+                project4_title: "مدونة سفر",
+                project4_category: "تصميم الويب",
+                project5_title: "لوحة التحكم المالية",
+                project5_category: "تطوير التطبيقات",
+                project6_title: "هوية مطعم",
+                project6_category: "الهوية البصرية",
+                video_title: "عملية العمل الخاصة بي",
+                video_desc: "شاهد هذا الفيديو لتعرف المزيد عن نهجي في تطوير وتصميم الويب",
+                contact_title: "ابق على تواصل",
+                contact_location: "الموقع",
+                contact_phone: "الهاتف",
+                contact_email: "البريد الإلكتروني",
+                form_name: "اسمك",
+                form_email: "بريدك الإلكتروني",
+                form_subject: "الموضوع",
+                form_message: "رسالتك",
+                form_submit: "إرسال الرسالة",
+                messages_title: "الرسائل الأخيرة",
+                footer_desc: "أنا مطور ويب شغوف مقيم في إثيوبيا أقوم بإنشاء مواقع ويب جميلة ووظيفية باستخدام التقنيات الحديثة.",
+                footer_links: "روابط سريعة",
+                footer_services: "الخدمات"
+            },
+            zh: {
+                nav_home: "首页",
+                nav_about: "关于",
+                nav_services: "服务",
+                nav_portfolio: "作品集",
+                nav_contact: "联系",
+                hero_greeting: "你好，我是<span>阿伊曼·杰马尔</span>",
+                hero_title: "网页开发者和设计师",
+                hero_desc: "我使用现代技术和最佳实践创建美观、响应式的网站。位于埃塞俄比亚亚的斯亚贝巴。",
+                hero_work: "查看作品",
+                hero_contact: "联系我",
+                about_title: "关于我",
+                about_hello: "你好！我是阿伊曼·杰马尔",
+                about_desc1: "我是一名热情的网页开发者，位于埃塞俄比亚亚的斯亚贝巴，拥有超过5年创建现代响应式网站和网络应用的经验。我专精于HTML、CSS、JavaScript和React。",
+                about_desc2: "我的方法结合了技术专长和对设计的敏锐眼光，确保我参与的每个项目既功能完善又视觉吸引人。我从埃塞俄比亚丰富的文化遗产中汲取设计灵感。",
+                skill_html: "HTML/CSS",
+                skill_js: "JavaScript",
+                skill_react: "React",
+                skill_ui: "UI/UX设计",
+                services_title: "我的服务",
+                service_web: "网页开发",
+                service_web_desc: "使用现代技术和最佳实践进行定制网站开发，以获得最佳性能。",
+                service_ui: "UI/UX设计",
+                service_ui_desc: "创建直观且视觉吸引人的用户界面，提升用户体验。",
+                service_responsive: "响应式设计",
+                service_responsive_desc: "构建在所有设备和屏幕尺寸上看起来都很棒且功能完美的网站。",
+                service_branding: "品牌设计",
+                service_marketing: "数字营销",
+                portfolio_title: "我的作品集",
+                filter_all: "全部",
+                filter_web: "网页设计",
+                filter_app: "应用开发",
+                filter_branding: "品牌设计",
+                project1_title: "电子商务网站",
+                project1_category: "网页设计",
+                project2_title: "健身应用",
+                project2_category: "应用开发",
+                project3_title: "品牌标识",
+                project3_category: "品牌设计",
+                project4_title: "旅行博客",
+                project4_category: "网页设计",
+                project5_title: "财务仪表板",
+                project5_category: "应用开发",
+                project6_title: "餐厅品牌",
+                project6_category: "品牌设计",
+                video_title: "我的工作流程",
+                video_desc: "观看此视频了解我的网页开发和设计方法",
+                contact_title: "保持联系",
+                contact_location: "位置",
+                contact_phone: "电话",
+                contact_email: "邮箱",
+                form_name: "您的姓名",
+                form_email: "您的邮箱",
+                form_subject: "主题",
+                form_message: "您的消息",
+                form_submit: "发送消息",
+                messages_title: "最近消息",
+                footer_desc: "我是一名热情的网页开发者，位于埃塞俄比亚，使用现代技术创建美观且功能完善的网站。",
+                footer_links: "快速链接",
+                footer_services: "服务"
+            },
+            ja: {
+                nav_home: "ホーム",
+                nav_about: "私について",
+                nav_services: "サービス",
+                nav_portfolio: "ポートフォリオ",
+                nav_contact: "連絡先",
+                hero_greeting: "こんにちは、<span>アイメン・ジェマル</span>です",
+                hero_title: "ウェブ開発者＆デザイナー",
+                hero_desc: "モダンな技術とベストプラクティスを使用して、美しくレスポンシブなウェブサイトを作成しています。エチオピアのアディスアベバを拠点としています。",
+                hero_work: "作品を見る",
+                hero_contact: "お問い合わせ",
+                about_title: "私について",
+                about_hello: "こんにちは！アイメン・ジェマルです",
+                about_desc1: "エチオピアのアディスアベバを拠点とする情熱的なウェブ開発者で、5年以上の経験があります。モダンでレスポンシブなウェブサイトやウェブアプリケーションの作成を専門とし、HTML、CSS、JavaScript、Reactに特化しています。",
+                about_desc2: "私のアプローチは技術的専門知識とデザインへの鋭い目を組み合わせており、私が携わるすべてのプロジェクトが機能的で視覚的に魅力的であることを保証します。エチオピアの豊かな文化的遺産からデザインのインスピレーションを得ています。",
+                skill_html: "HTML/CSS",
+                skill_js: "JavaScript",
+                skill_react: "React",
+                skill_ui: "UI/UXデザイン",
+                services_title: "私のサービス",
+                service_web: "ウェブ開発",
+                service_web_desc: "最適なパフォーマンスのためのモダンな技術とベストプラクティスを使用したカスタムウェブサイト開発。",
+                service_ui: "UI/UXデザイン",
+                service_ui_desc: "ユーザーエクスペリエンスを向上させる直感的で視覚的に魅力的なユーザーインターフェースの作成。",
+                service_responsive: "レスポンシブデザイン",
+                service_responsive_desc: "すべてのデバイスと画面サイズで美しく完璧に機能するウェブサイトの構築。",
+                service_branding: "ブランディング",
+                service_marketing: "デジタルマーケティング",
+                portfolio_title: "私のポートフォリオ",
+                filter_all: "すべて",
+                filter_web: "ウェブデザイン",
+                filter_app: "アプリ開発",
+                filter_branding: "ブランディング",
+                project1_title: "Eコマースウェブサイト",
+                project1_category: "ウェブデザイン",
+                project2_title: "フィットネスアプリ",
+                project2_category: "アプリ開発",
+                project3_title: "ブランドアイデンティティ",
+                project3_category: "ブランディング",
+                project4_title: "旅行ブログ",
+                project4_category: "ウェブデザイン",
+                project5_title: "財務ダッシュボード",
+                project5_category: "アプリ開発",
+                project6_title: "レストランブランディング",
+                project6_category: "ブランディング",
+                video_title: "私の作業プロセス",
+                video_desc: "私のウェブ開発とデザインへのアプローチについて学ぶためにこのビデオをご覧ください",
+                contact_title: "お問い合わせ",
+                contact_location: "所在地",
+                contact_phone: "電話",
+                contact_email: "メール",
+                form_name: "お名前",
+                form_email: "メールアドレス",
+                form_subject: "件名",
+                form_message: "メッセージ",
+                form_submit: "メッセージを送信",
+                messages_title: "最近のメッセージ",
+                footer_desc: "私はエチオピアを拠点とする情熱的なウェブ開発者で、モダンな技術を使用して美しく機能的なウェブサイトを作成しています。",
+                footer_links: "クイックリンク",
+                footer_services: "サービス"
+            },
+            es: {
+                nav_home: "Inicio",
+                nav_about: "Acerca de",
+                nav_services: "Servicios",
+                nav_portfolio: "Portafolio",
+                nav_contact: "Contacto",
+                hero_greeting: "Hola, soy <span>Aymen Jemal</span>",
+                hero_title: "Desarrollador Web y Diseñador",
+                hero_desc: "Creo sitios web hermosos y responsivos con tecnologías modernas y mejores prácticas. Con sede en Addis Abeba, Etiopía.",
+                hero_work: "Ver Trabajos",
+                hero_contact: "Contáctame",
+                about_title: "Acerca de Mí",
+                about_hello: "¡Hola! Soy Aymen Jemal",
+                about_desc1: "Soy un apasionado desarrollador web con sede en Addis Abeba, Etiopía, con más de 5 años de experiencia creando sitios web y aplicaciones web modernas y responsivas. Me especializo en HTML, CSS, JavaScript y React.",
+                about_desc2: "Mi enfoque combina experiencia técnica con un buen ojo para el diseño, asegurando que cada proyecto en el que trabajo sea funcional y visualmente atractivo. Me inspiro en la rica herencia cultural de Etiopía en mis diseños.",
+                skill_html: "HTML/CSS",
+                skill_js: "JavaScript",
+                skill_react: "React",
+                skill_ui: "Diseño UI/UX",
+                services_title: "Mis Servicios",
+                service_web: "Desarrollo Web",
+                service_web_desc: "Desarrollo de sitios web personalizados utilizando tecnologías modernas y mejores prácticas para un rendimiento óptimo.",
+                service_ui: "Diseño UI/UX",
+                service_ui_desc: "Creación de interfaces de usuario intuitivas y visualmente atractivas que mejoran la experiencia del usuario.",
+                service_responsive: "Diseño Responsivo",
+                service_responsive_desc: "Construcción de sitios web que se ven y funcionan perfectamente en todos los dispositivos y tamaños de pantalla.",
+                service_branding: "Branding",
+                service_marketing: "Marketing Digital",
+                portfolio_title: "Mi Portafolio",
+                filter_all: "Todo",
+                filter_web: "Diseño Web",
+                filter_app: "Desarrollo de Apps",
+                filter_branding: "Branding",
+                project1_title: "Sitio de Comercio Electrónico",
+                project1_category: "Diseño Web",
+                project2_title: "App de Fitness",
+                project2_category: "Desarrollo de Apps",
+                project3_title: "Identidad de Marca",
+                project3_category: "Branding",
+                project4_title: "Blog de Viajes",
+                project4_category: "Diseño Web",
+                project5_title: "Tablero Financiero",
+                project5_category: "Desarrollo de Apps",
+                project6_title: "Branding de Restaurante",
+                project6_category: "Branding",
+                video_title: "Mi Proceso de Trabajo",
+                video_desc: "Mira este video para conocer mi enfoque sobre desarrollo y diseño web",
+                contact_title: "Ponte en Contacto",
+                contact_location: "Ubicación",
+                contact_phone: "Teléfono",
+                contact_email: "Correo",
+                form_name: "Tu Nombre",
+                form_email: "Tu Correo",
+                form_subject: "Asunto",
+                form_message: "Tu Mensaje",
+                form_submit: "Enviar Mensaje",
+                messages_title: "Mensajes Recientes",
+                footer_desc: "Soy un apasionado desarrollador web con sede en Etiopía creando sitios web hermosos y funcionales con tecnologías modernas.",
+                footer_links: "Enlaces Rápidos",
+                footer_services: "Servicios"
+            },
+            fr: {
+                nav_home: "Accueil",
+                nav_about: "À propos",
+                nav_services: "Services",
+                nav_portfolio: "Portfolio",
+                nav_contact: "Contact",
+                hero_greeting: "Bonjour, je suis <span>Aymen Jemal</span>",
+                hero_title: "Développeur Web & Designer",
+                hero_desc: "Je crée des sites web magnifiques et responsifs avec des technologies modernes et les meilleures pratiques. Basé à Addis-Abeba, Éthiopie.",
+                hero_work: "Voir le Travail",
+                hero_contact: "Me Contacter",
+                about_title: "À propos de moi",
+                about_hello: "Bonjour ! Je suis Aymen Jemal",
+                about_desc1: "Je suis un développeur web passionné basé à Addis-Abeba, Éthiopie, avec plus de 5 ans d'expérience dans la création de sites web et d'applications web modernes et responsives. Je me spécialise en HTML, CSS, JavaScript et React.",
+                about_desc2: "Mon approche combine une expertise technique et un œil attentif au design, garantissant que chaque projet sur lequel je travaille est à la fois fonctionnel et visuellement attrayant. Je m'inspire du riche patrimoine culturel de l'Éthiopie dans mes designs.",
+                skill_html: "HTML/CSS",
+                skill_js: "JavaScript",
+                skill_react: "React",
+                skill_ui: "Design UI/UX",
+                services_title: "Mes Services",
+                service_web: "Développement Web",
+                service_web_desc: "Développement de sites web personnalisés utilisant des technologies modernes et les meilleures pratiques pour des performances optimales.",
+                service_ui: "Design UI/UX",
+                service_ui_desc: "Création d'interfaces utilisateur intuitives et visuellement attrayantes qui améliorent l'expérience utilisateur.",
+                service_responsive: "Design Responsive",
+                service_responsive_desc: "Construction de sites web qui sont magnifiques et fonctionnent parfaitement sur tous les appareils et tailles d'écran.",
+                service_branding: "Branding",
+                service_marketing: "Marketing Digital",
+                portfolio_title: "Mon Portfolio",
+                filter_all: "Tous",
+                filter_web: "Design Web",
+                filter_app: "Développement d'Apps",
+                filter_branding: "Branding",
+                project1_title: "Site E-commerce",
+                project1_category: "Design Web",
+                project2_title: "App de Fitness",
+                project2_category: "Développement d'Apps",
+                project3_title: "Identité de Marque",
+                project3_category: "Branding",
+                project4_title: "Blog de Voyage",
+                project4_category: "Design Web",
+                project5_title: "Tableau de Bord Financier",
+                project5_category: "Développement d'Apps",
+                project6_title: "Branding de Restaurant",
+                project6_category: "Branding",
+                video_title: "Mon Processus de Travail",
+                video_desc: "Regardez cette vidéo pour en savoir plus sur mon approche du développement et du design web",
+                contact_title: "Restez en Contact",
+                contact_location: "Localisation",
+                contact_phone: "Téléphone",
+                contact_email: "Email",
+                form_name: "Votre Nom",
+                form_email: "Votre Email",
+                form_subject: "Sujet",
+                form_message: "Votre Message",
+                form_submit: "Envoyer le Message",
+                messages_title: "Messages Récents",
+                footer_desc: "Je suis un développeur web passionné basé en Éthiopie créant des sites web magnifiques et fonctionnels avec des technologies modernes.",
+                footer_links: "Liens Rapides",
+                footer_services: "Services"
+            },
+            it: {
+                nav_home: "Home",
+                nav_about: "Chi Sono",
+                nav_services: "Servizi",
+                nav_portfolio: "Portfolio",
+                nav_contact: "Contatti",
+                hero_greeting: "Ciao, sono <span>Aymen Jemal</span>",
+                hero_title: "Sviluppatore Web & Designer",
+                hero_desc: "Creo siti web bellissimi e responsive con tecnologie moderne e best practice. Con sede ad Addis Abeba, Etiopia.",
+                hero_work: "Vedi Lavori",
+                hero_contact: "Contattami",
+                about_title: "Chi Sono",
+                about_hello: "Ciao! Sono Aymen Jemal",
+                about_desc1: "Sono uno sviluppatore web appassionato con sede ad Addis Abeba, Etiopia, con oltre 5 anni di esperienza nella creazione di siti web e applicazioni web moderne e responsive. Mi specializzo in HTML, CSS, JavaScript e React.",
+                about_desc2: "Il mio approccio combina competenze tecniche con un occhio attento al design, garantendo che ogni progetto su cui lavoro sia sia funzionale che visivamente accattivante. Traggo ispirazione dal ricco patrimonio culturale dell'Etiopia nei miei design.",
+                skill_html: "HTML/CSS",
+                skill_js: "JavaScript",
+                skill_react: "React",
+                skill_ui: "Design UI/UX",
+                services_title: "I Miei Servizi",
+                service_web: "Sviluppo Web",
+                service_web_desc: "Sviluppo di siti web personalizzati utilizzando tecnologie moderne e best practice per prestazioni ottimali.",
+                service_ui: "Design UI/UX",
+                service_ui_desc: "Creazione di interfacce utente intuitive e visivamente accattivanti che migliorano l'esperienza utente.",
+                service_responsive: "Design Responsive",
+                service_responsive_desc: "Costruzione di siti web che hanno un aspetto magnifico e funzionano perfettamente su tutti i dispositivi e dimensioni dello schermo.",
+                service_branding: "Branding",
+                service_marketing: "Marketing Digitale",
+                portfolio_title: "Il Mio Portfolio",
+                filter_all: "Tutti",
+                filter_web: "Design Web",
+                filter_app: "Sviluppo App",
+                filter_branding: "Branding",
+                project1_title: "Sito E-commerce",
+                project1_category: "Design Web",
+                project2_title: "App Fitness",
+                project2_category: "Sviluppo App",
+                project3_title: "Identità di Marca",
+                project3_category: "Branding",
+                project4_title: "Blog di Viaggi",
+                project4_category: "Design Web",
+                project5_title: "Dashboard Finanziaria",
+                project5_category: "Sviluppo App",
+                project6_title: "Branding Ristorante",
+                project6_category: "Branding",
+                video_title: "Il Mio Processo di Lavoro",
+                video_desc: "Guarda questo video per conoscere il mio approccio allo sviluppo e al design web",
+                contact_title: "Mettiti in Contatto",
+                contact_location: "Posizione",
+                contact_phone: "Telefono",
+                contact_email: "Email",
+                form_name: "Il Tuo Nome",
+                form_email: "La Tua Email",
+                form_subject: "Oggetto",
+                form_message: "Il Tuo Messaggio",
+                form_submit: "Invia Messaggio",
+                messages_title: "Messaggi Recenti",
+                footer_desc: "Sono uno sviluppatore web appassionato con sede in Etiopia che crea siti web bellissimi e funzionali con tecnologie moderne.",
+                footer_links: "Link Rapidi",
+                footer_services: "Servizi"
+            },
+            de: {
+                nav_home: "Startseite",
+                nav_about: "Über mich",
+                nav_services: "Dienstleistungen",
+                nav_portfolio: "Portfolio",
+                nav_contact: "Kontakt",
+                hero_greeting: "Hallo, ich bin <span>Aymen Jemal</span>",
+                hero_title: "Webentwickler & Designer",
+                hero_desc: "Ich erstelle schöne, responsive Websites mit modernen Technologien und Best Practices. Mit Sitz in Addis Abeba, Äthiopien.",
+                hero_work: "Arbeiten ansehen",
+                hero_contact: "Kontaktieren Sie mich",
+                about_title: "Über mich",
+                about_hello: "Hallo! Ich bin Aymen Jemal",
+                about_desc1: "Ich bin ein leidenschaftlicher Webentwickler mit Sitz in Addis Abeba, Äthiopien, mit über 5 Jahren Erfahrung in der Erstellung moderner, responsiver Websites und Webanwendungen. Ich spezialisiere mich auf HTML, CSS, JavaScript und React.",
+                about_desc2: "Mein Ansatz kombiniert technisches Fachwissen mit einem Auge für Design und stellt sicher, dass jedes Projekt, an dem ich arbeite, sowohl funktional als auch visuell ansprechend ist. Ich lasse mich vom reichen kulturellen Erbe Äthiopiens in meinen Designs inspirieren.",
+                skill_html: "HTML/CSS",
+                skill_js: "JavaScript",
+                skill_react: "React",
+                skill_ui: "UI/UX Design",
+                services_title: "Meine Dienstleistungen",
+                service_web: "Webentwicklung",
+                service_web_desc: "Maßgeschneiderte Website-Entwicklung mit modernen Technologien und Best Practices für optimale Leistung.",
+                service_ui: "UI/UX Design",
+                service_ui_desc: "Erstellung intuitiver und visuell ansprechender Benutzeroberflächen, die das Benutzererlebnis verbessern.",
+                service_responsive: "Responsives Design",
+                service_responsive_desc: "Erstellung von Websites, die auf allen Geräten und Bildschirmgrößen großartig aussehen und perfekt funktionieren.",
+                service_branding: "Branding",
+                service_marketing: "Digitales Marketing",
+                portfolio_title: "Mein Portfolio",
+                filter_all: "Alle",
+                filter_web: "Webdesign",
+                filter_app: "App-Entwicklung",
+                filter_branding: "Branding",
+                project1_title: "E-Commerce-Website",
+                project1_category: "Webdesign",
+                project2_title: "Fitness-App",
+                project2_category: "App-Entwicklung",
+                project3_title: "Markenidentität",
+                project3_category: "Branding",
+                project4_title: "Reiseblog",
+                project4_category: "Webdesign",
+                project5_title: "Finanz-Dashboard",
+                project5_category: "App-Entwicklung",
+                project6_title: "Restaurant-Branding",
+                project6_category: "Branding",
+                video_title: "Mein Arbeitsprozess",
+                video_desc: "Sehen Sie sich dieses Video an, um mehr über meinen Ansatz zur Webentwicklung und zum Design zu erfahren",
+                contact_title: "Kontakt aufnehmen",
+                contact_location: "Standort",
+                contact_phone: "Telefon",
+                contact_email: "E-Mail",
+                form_name: "Ihr Name",
+                form_email: "Ihre E-Mail",
+                form_subject: "Betreff",
+                form_message: "Ihre Nachricht",
+                form_submit: "Nachricht senden",
+                messages_title: "Aktuelle Nachrichten",
+                footer_desc: "Ich bin ein leidenschaftlicher Webentwickler mit Sitz in Äthiopien, der schöne und funktionale Websites mit modernen Technologien erstellt.",
+                footer_links: "Schnelllinks",
+                footer_services: "Dienstleistungen"
+            }
+
+
+        };
+
+        // Current language
+        let currentLang = 'en';
+
+        // Function to change language
+        function changeLanguage(lang) {
+            currentLang = lang;
+            document.querySelectorAll('[data-translate]').forEach(element => {
+                const key = element.getAttribute('data-translate');
+                if (translations[lang] && translations[lang][key]) {
+                    if (element.tagName === 'INPUT' || element.tagName === 'TEXTAREA') {
+                        element.placeholder = translations[lang][key];
+                    } else {
+                        element.innerHTML = translations[lang][key];
+                    }
+                }
+            });
+            
+            // Update language button text
+            document.getElementById('languageBtn').innerHTML = `<i class="fas fa-globe"></i> ${getLanguageName(lang)}`;
+            
+            // Close dropdown
+            document.getElementById('languageDropdown').classList.remove('show');
+        }
+
+        // Get language name in its own language
+        function getLanguageName(code) {
+            const names = {
+                en: 'English',
+                ar: 'العربية',
+                zh: '中文',
+                ja: '日本語',
+                es: 'Español',
+                fr: 'Français',
+                it: 'Italiano',
+                de: 'Deutsch'
+            };
+            return names[code] || 'English';
+        }
+
+        // Enhanced Intro Animation with Star Explosion
+        window.addEventListener('load', () => {
+            const introOverlay = document.getElementById('introOverlay');
+            const loadingProgress = document.getElementById('loadingProgress');
+            const starExplosion = document.getElementById('starExplosion');
+            
+            // Create star explosion effect
+            function createStarExplosion() {
+                const particleCount = 100;
+                
+                for (let i = 0; i < particleCount; i++) {
+                    const particle = document.createElement('div');
+                    particle.className = 'explosion-particle';
+                    
+                    // Random position around the center
+                    const angle = Math.random() * Math.PI * 2;
+                    const distance = 50 + Math.random() * 200;
+                    const x = Math.cos(angle) * distance;
+                    const y = Math.sin(angle) * distance;
+                    
+                    // Random size and animation delay
+                    const size = 2 + Math.random() * 4;
+                    const delay = Math.random() * 1;
+                    const duration = 1 + Math.random() * 2;
+                    
+                    particle.style.width = `${size}px`;
+                    particle.style.height = `${size}px`;
+                    particle.style.left = `calc(50% + ${x}px)`;
+                    particle.style.top = `calc(50% + ${y}px)`;
+                    particle.style.animation = `particleFly ${duration}s ease-out ${delay}s forwards`;
+                    
+                    starExplosion.appendChild(particle);
+                }
+                
+                // Add CSS for particle animation
+                const style = document.createElement('style');
+                style.textContent = `
+                    @keyframes particleFly {
+                        0% {
+                            opacity: 1;
+                            transform: translate(0, 0) scale(1);
+                        }
+                        100% {
+                            opacity: 0;
+                            transform: translate(${Math.random() * 100 - 50}px, ${Math.random() * 100 - 50}px) scale(0);
+                        }
+                    }
+                `;
+                document.head.appendChild(style);
+            }
+            
+            // Play explosion sound (using the existing audio element)
+            const explosionSound = document.getElementById('bgMusic');
+            explosionSound.volume = 0.3;
+            explosionSound.play();
+            
+            // Create star explosion
+            createStarExplosion();
+            
+            // Simulate loading progress
+            let progress = 0;
+            const interval = setInterval(() => {
+                progress += 1;
+                loadingProgress.style.width = `${progress}%`;
+                
+                if (progress >= 100) {
+                    clearInterval(interval);
+                    // Fade out intro
+                    setTimeout(() => {
+                        introOverlay.style.opacity = '0';
+                        setTimeout(() => {
+                            introOverlay.style.display = 'none';
+                        }, 1000);
+                    }, 500);
+                }
+            }, 30);
+        });
+
+        // Create stars for background
+        function createStars() {
+            const starsContainer = document.getElementById('stars');
+            const starCount = 200;
+            
+            for (let i = 0; i < starCount; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                
+                // Random position
+                const x = Math.random() * 100;
+                const y = Math.random() * 100;
+                
+                // Random size
+                const size = Math.random() * 3;
+                
+                // Random animation delay
+                const delay = Math.random() * 5;
+                
+                star.style.left = `${x}%`;
+                star.style.top = `${y}%`;
+                star.style.width = `${size}px`;
+                star.style.height = `${size}px`;
+                star.style.animationDelay = `${delay}s`;
+                
+                starsContainer.appendChild(star);
+            }
+        }
+
+        // Mobile Menu Toggle
+        const menuToggle = document.querySelector('.menu-toggle');
+        const navLinks = document.querySelector('.nav-links');
+        
+        menuToggle.addEventListener('click', () => {
+            navLinks.classList.toggle('active');
+        });
+        
+        // Close mobile menu when clicking on a link
+        document.querySelectorAll('.nav-links a').forEach(link => {
+            link.addEventListener('click', () => {
+                navLinks.classList.remove('active');
+            });
+        });
+        
+        // Header scroll effect
+        window.addEventListener('scroll', () => {
+            const header = document.getElementById('header');
+            if (window.scrollY > 100) {
+                header.classList.add('header-scrolled');
+            } else {
+                header.classList.remove('header-scrolled');
+            }
+        });
+        
+        // Portfolio Filter
+        const filterBtns = document.querySelectorAll('.filter-btn');
+        const portfolioItems = document.querySelectorAll('.portfolio-item');
+        
+        filterBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                // Remove active class from all buttons
+                filterBtns.forEach(button => button.classList.remove('active'));
+                // Add active class to clicked button
+                btn.classList.add('active');
+                
+                const filter = btn.getAttribute('data-filter');
+                
+                portfolioItems.forEach(item => {
+                    if (filter === 'all' || item.getAttribute('data-category') === filter) {
+                        item.style.display = 'block';
+                    } else {
+                        item.style.display = 'none';
+                    }
+                });
+            });
+        });
+        
+        // Animate skill bars on scroll
+        const skillBars = document.querySelectorAll('.skill-progress');
+        
+        function animateSkillBars() {
+            skillBars.forEach(bar => {
+                const width = bar.getAttribute('data-width');
+                if (isElementInViewport(bar)) {
+                    bar.style.width = width + '%';
+                }
+            });
+        }
+        
+        function isElementInViewport(el) {
+            const rect = el.getBoundingClientRect();
+            return (
+                rect.top >= 0 &&
+                rect.left >= 0 &&
+                rect.bottom <= (window.innerHeight || document.documentElement.clientHeight) &&
+                rect.right <= (window.innerWidth || document.documentElement.clientWidth)
+            );
+        }
+        
+        window.addEventListener('scroll', animateSkillBars);
+        window.addEventListener('load', animateSkillBars);
+        
+        // Audio Player
+        const audio = document.getElementById('bgMusic');
+        const playBtn = document.getElementById('playBtn');
+        let isPlaying = false;
+        
+        playBtn.addEventListener('click', () => {
+            if (isPlaying) {
+                audio.pause();
+                playBtn.innerHTML = '<i class="fas fa-play"></i>';
+            } else {
+                audio.play();
+                playBtn.innerHTML = '<i class="fas fa-pause"></i>';
+            }
+            isPlaying = !isPlaying;
+        });
+        
+        // Video Controls
+        const mainVideo = document.getElementById('mainVideo');
+        const playPauseBtn = document.getElementById('playPauseBtn');
+        const muteBtn = document.getElementById('muteBtn');
+        const fullscreenBtn = document.getElementById('fullscreenBtn');
+        
+        playPauseBtn.addEventListener('click', () => {
+            if (mainVideo.paused) {
+                mainVideo.play();
+                playPauseBtn.innerHTML = '<i class="fas fa-pause"></i>';
+            } else {
+                mainVideo.pause();
+                playPauseBtn.innerHTML = '<i class="fas fa-play"></i>';
+            }
+        });
+        
+        muteBtn.addEventListener('click', () => {
+            if (mainVideo.muted) {
+                mainVideo.muted = false;
+                muteBtn.innerHTML = '<i class="fas fa-volume-up"></i>';
+            } else {
+                mainVideo.muted = true;
+                muteBtn.innerHTML = '<i class="fas fa-volume-mute"></i>';
+            }
+        });
+        
+        fullscreenBtn.addEventListener('click', () => {
+            if (mainVideo.requestFullscreen) {
+                mainVideo.requestFullscreen();
+            } else if (mainVideo.mozRequestFullScreen) {
+                mainVideo.mozRequestFullScreen();
+            } else if (mainVideo.webkitRequestFullscreen) {
+                mainVideo.webkitRequestFullscreen();
+            } else if (mainVideo.msRequestFullscreen) {
+                mainVideo.msRequestFullscreen();
+            }
+        });
+        
+        // Video Modal Functionality
+        const videoModal = document.getElementById('videoModal');
+        const closeModal = document.getElementById('closeModal');
+        const modalVideo = document.getElementById('modalVideo');
+        
+        // Close modal
+        closeModal.addEventListener('click', () => {
+            videoModal.style.display = 'none';
+            modalVideo.pause();
+        });
+        
+        // Close modal when clicking outside
+        window.addEventListener('click', (e) => {
+            if (e.target === videoModal) {
+                videoModal.style.display = 'none';
+                modalVideo.pause();
+            }
+        });
+        
+        // Initialize Map
+        function initMap() {
+            // Coordinates for Gelan, Addis Ababa
+            const gelan = [8.9140, 38.7253];
+            
+            // Create map
+            const map = L.map('map').setView(gelan, 13);
+            
+            // Add tile layer
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+            }).addTo(map);
+            
+            // Add marker
+            L.marker(gelan).addTo(map)
+                .bindPopup('Aymen Jemal<br>Gelan, Addis Ababa')
+                .openPopup();
+        }
+        
+        // Initialize map when page loads
+        window.addEventListener('load', initMap);
+        
+        // Message Storage
+        const contactForm = document.getElementById('contactForm');
+        const messagesContainer = document.getElementById('messagesContainer');
+        const deleteAllBtn = document.getElementById('deleteAllBtn');
+        
+        // Load messages from localStorage
+        function loadMessages() {
+            const messages = JSON.parse(localStorage.getItem('portfolioMessages')) || [];
+            messagesContainer.innerHTML = '';
+            
+            if (messages.length === 0) {
+                messagesContainer.innerHTML = '<p>No messages yet. Be the first to send a message!</p>';
+                return;
+            }
+            
+            // Display latest 5 messages
+            const recentMessages = messages.slice(-5).reverse();
+            
+            recentMessages.forEach((message, index) => {
+                const messageElement = document.createElement('div');
+                messageElement.className = 'message-item';
+                messageElement.setAttribute('data-index', messages.length - 1 - index);
+                
+                // Create preview text (first 100 characters)
+                const previewText = message.message.length > 100 ? 
+                    message.message.substring(0, 100) + '...' : message.message;
+                
+                messageElement.innerHTML = `
+                    <div class="message-header">
+                        <span class="message-name">${message.name}</span>
+                        <span class="message-date">${new Date(message.date).toLocaleDateString()}</span>
+                    </div>
+                    <div class="message-preview">${previewText}</div>
+                    <div class="message-details">
+                        <div class="message-detail-item"><strong>Subject:</strong> ${message.subject}</div>
+                        <div class="message-detail-item"><strong>Email:</strong> ${message.email}</div>
+                        <div class="message-detail-item"><strong>Full Message:</strong> ${message.message}</div>
+                        <button class="message-delete-btn" data-index="${messages.length - 1 - index}">
+                            <i class="fas fa-trash"></i> Delete
+                        </button>
+                    </div>
+                `;
+                messagesContainer.appendChild(messageElement);
+            });
+            
+            // Add event listeners to delete buttons
+            document.querySelectorAll('.message-delete-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation(); // Prevent triggering the message expansion
+                    const index = parseInt(btn.getAttribute('data-index'));
+                    deleteMessage(index);
+                });
+            });
+            
+            // Add event listeners to expand/collapse messages
+            document.querySelectorAll('.message-item').forEach(item => {
+                item.addEventListener('click', (e) => {
+                    // Don't trigger if delete button was clicked
+                    if (!e.target.closest('.message-delete-btn')) {
+                        const details = item.querySelector('.message-details');
+                        details.classList.toggle('expanded');
+                    }
+                });
+            });
+        }
+        
+        // Delete individual message
+        function deleteMessage(index) {
+            const messages = JSON.parse(localStorage.getItem('portfolioMessages')) || [];
+            
+            if (index >= 0 && index < messages.length) {
+                messages.splice(index, 1);
+                localStorage.setItem('portfolioMessages', JSON.stringify(messages));
+                loadMessages();
+            }
+        }
+        
+        // Delete all messages
+        function deleteAllMessages() {
+            if (confirm('Are you sure you want to delete all messages?')) {
+                localStorage.removeItem('portfolioMessages');
+                loadMessages();
+            }
+        }
+        
+        // Form submission
+        contactForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const name = document.getElementById('name').value;
+            const email = document.getElementById('email').value;
+            const subject = document.getElementById('subject').value;
+            const message = document.getElementById('message').value;
+            
+            // Create message object
+            const newMessage = {
+                name,
+                email,
+                subject,
+                message,
+                date: new Date().toISOString()
+            };
+            
+            // Get existing messages from localStorage
+            const messages = JSON.parse(localStorage.getItem('portfolioMessages')) || [];
+            
+            // Add new message
+            messages.push(newMessage);
+            
+            // Save back to localStorage
+            localStorage.setItem('portfolioMessages', JSON.stringify(messages));
+            
+            // Reload messages display
+            loadMessages();
+            
+            // Reset form
+            contactForm.reset();
+            
+            // Show success message
+            alert('Thank you for your message! I will get back to you soon.');
+        });
+        
+        // Reset Form Button
+        document.getElementById('resetBtn').addEventListener('click', () => {
+            contactForm.reset();
+        });
+        
+        // Delete All Messages Button
+        deleteAllBtn.addEventListener('click', deleteAllMessages);
+        
+        // Language Selector
+        document.getElementById('languageBtn').addEventListener('click', () => {
+            document.getElementById('languageDropdown').classList.toggle('show');
+        });
+        
+        document.querySelectorAll('.language-option').forEach(option => {
+            option.addEventListener('click', () => {
+                const lang = option.getAttribute('data-lang');
+                changeLanguage(lang);
+            });
+        });
+        
+        // Close language dropdown when clicking outside
+        window.addEventListener('click', (e) => {
+            if (!e.target.matches('.language-btn')) {
+                document.getElementById('languageDropdown').classList.remove('show');
+            }
+        });
+        
+        // Load messages when page loads
+        window.addEventListener('load', () => {
+            loadMessages();
+            createStars();
+        });
+    </script>
+</body>
+</html>
